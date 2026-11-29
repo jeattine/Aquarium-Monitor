@@ -45,18 +45,18 @@ from smbus2 import SMBus, i2c_msg
 # See Control:digital_map for the digital input GPIO and pin assignments
 
 class Sensor:
-    def __init__(self, controller, config_file_data):
+    def __init__(self, controller, class_configuration):
         self.controller = controller
         # Initialize very old time
         self.last_sent_alert = datetime.now(ZoneInfo("UTC")) - timedelta(days=365)
         self.test_active = False
         self.alarm_count = 0
         # Set up values from the configuration file
-        self.port = config_file_data[1].strip()
-        self.nag_level = float(config_file_data[2].strip())
-        self.label = config_file_data[3].strip()
-        self.conditions = config_file_data[4].strip().split('+')
-        self.parameters = config_file_data[5::]
+        self.port = class_configuration[1].strip()
+        self.nag_level = float(class_configuration[2].strip())
+        self.label = class_configuration[3].strip()
+        self.conditions = class_configuration[4].strip().split('+')
+        self.parameters = class_configuration[5::]
 
 
     def read_value(self):
@@ -144,8 +144,8 @@ class Sensor:
         return ""
 
 class GpioAnalog(Sensor):
-    def __init__(self, controller, config_file_data, enable_averaging = True):
-        super(GpioAnalog, self).__init__(controller, config_file_data)
+    def __init__(self, controller, class_configuration, enable_averaging = True):
+        super(GpioAnalog, self).__init__(controller, class_configuration)
         self.averaged_sample = -1.0
         self.enable_averaging = enable_averaging
         self.trim_amount = 8 # Trim 12.5% from top and bottom of sample buffer
@@ -177,8 +177,8 @@ class GpioAnalog(Sensor):
         return int(self.port) in self.controller.analog_ports
 
 class GpioDigital(Sensor):
-    def __init__(self, controller, config_file_data):
-        super(GpioDigital, self).__init__(controller, config_file_data)
+    def __init__(self, controller, class_configuration):
+        super(GpioDigital, self).__init__(controller, class_configuration)
         self.snapshot = -1
         self.previous_state = 0
         self.ones_count = self.zeros_count = 0
@@ -221,12 +221,12 @@ class GpioDigital(Sensor):
         return int(self.port) in self.controller.digital_ports
 
 class FloorWetSensor(GpioDigital):
-    def __init__(self, controller, config_file_data):
-        super(FloorWetSensor, self).__init__(controller, config_file_data)
+    def __init__(self, controller, class_configuration):
+        super(FloorWetSensor, self).__init__(controller, class_configuration)
 
 class TempSensor(GpioAnalog):
-    def __init__(self, controller, config_file_data):
-        super(TempSensor, self).__init__(controller, config_file_data)
+    def __init__(self, controller, class_configuration):
+        super(TempSensor, self).__init__(controller, class_configuration)
         self.current_temp = 0
         self.ema_value = None
         self.alpha = 0.2  # Smoothing factor
@@ -299,8 +299,8 @@ class TempSensor(GpioAnalog):
         return self.current_temp
 
 class RandomFlowSensor(GpioAnalog):
-    def __init__(self, controller, config_file_data):
-        super(RandomFlowSensor, self).__init__(controller, config_file_data, False)
+    def __init__(self, controller, class_configuration):
+        super(RandomFlowSensor, self).__init__(controller, class_configuration, False)
         # Set the sample buffer to 128 entries
         self.samples = deque(range(0,1024,16), maxlen=64)
 
@@ -309,16 +309,16 @@ class RandomFlowSensor(GpioAnalog):
         return statistics.stdev(self.samples)
 
 class LightSensor(GpioAnalog):
-    def __init__(self, controller, config_file_data):
-        super(LightSensor, self).__init__(controller, config_file_data)
+    def __init__(self, controller, class_configuration):
+        super(LightSensor, self).__init__(controller, class_configuration)
 
     def read_value(self):
         light_level = 1023 - self.averaged_sample
         return light_level
 
 class ThreeState(GpioAnalog):
-    def __init__(self, controller, config_file_data):
-        super(ThreeState, self).__init__(controller, config_file_data)
+    def __init__(self, controller, class_configuration):
+        super(ThreeState, self).__init__(controller, class_configuration)
         if len(self.parameters) != 3:
             sys.exit(f"Port {self.port}: The ThreeState Sensor requires three parameters: level1_text, level2_text, level3_text")
         self.low_level_text = self.parameters[0].strip()
@@ -339,8 +339,8 @@ class ThreeState(GpioAnalog):
         return self.mid_level_text
 
 class FourState(GpioAnalog):
-    def __init__(self, controller, config_file_data):
-        super(FourState, self).__init__(controller, config_file_data)
+    def __init__(self, controller, class_configuration):
+        super(FourState, self).__init__(controller, class_configuration)
         if len(self.parameters) != 4:
             sys.exit(f"Port {self.port}: The FourState Sensor requires four parameters: level1_text, level2_text, level3_text, level4_text")
         self.level1_text = self.parameters[0].strip()
@@ -368,8 +368,8 @@ class FourState(GpioAnalog):
         return self.level1_text
 
 class Battery(GpioAnalog):
-    def __init__(self, controller, config_file_data):
-        super(Battery, self).__init__(controller, config_file_data)
+    def __init__(self, controller, class_configuration):
+        super(Battery, self).__init__(controller, class_configuration)
         # Initialize buffer with a value close to what is expected
         self.samples = deque([910] * 16, maxlen=16)
         if len(self.parameters) != 5:
@@ -401,8 +401,8 @@ class Battery(GpioAnalog):
         return f"{self.bad_text} ({value:2.1f})"
 
 class Ph(Sensor):
-    def __init__(self, controller, config_file_data):
-        super(Ph, self).__init__(controller, config_file_data)
+    def __init__(self, controller, class_configuration):
+        super(Ph, self).__init__(controller, class_configuration)
         self.current_ph = 6.0
         self.raw_mid = None
         self.raw_high = None
