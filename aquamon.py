@@ -1344,9 +1344,9 @@ class Control:
 
         # Clean up hardware resources
         try:
-            if hasattr(self, 'spi0'):
-                self.spi1.close()
             if hasattr(self, 'spi1'):
+                self.spi1.close()
+            if hasattr(self, 'spi2'):
                 self.spi2.close()
             print("SPI buses closed successfully.")
         except Exception as e:
