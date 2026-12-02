@@ -674,7 +674,7 @@ class CustomRcloneHandler(RotatingFileHandler):
 
         source_file = f"{self.baseFilename}.1"
 
-        # Define destination
+        # Define cloud destination. Decorate file name. Moidfy extension
         utc_now = datetime.now(ZoneInfo("UTC"))
         local_now = self.controller.convert_to_local_time(utc_now)
         timestamp = local_now.strftime("%Y-%m-%d")
@@ -708,7 +708,7 @@ class Control:
         self.settings_missing = []
         self.sensor_unexpected = []
 
-        # Timeststamps
+        # Timestamps
         self.start_time = datetime.now(ZoneInfo("UTC"))
         self.log_hour_stamp = datetime.now(ZoneInfo("UTC")).hour
         self.maintenance_start = None
