@@ -149,7 +149,7 @@ class GpioAnalog(Sensor):
         self.averaged_sample = -1.0
         self.enable_averaging = enable_averaging
         self.trim_amount = 8 # Trim 12.5% from top and bottom of sample buffer
-        # create a 16 entry buffer with values spanning the 10 bit A/D converter range
+        # Create a 16 entry buffer with values spanning the 10 bit A/D converter range
         # Initialize a deque with a fixed maximum length.
         # This replaces manual slicing [1:]
         self.samples = deque(range(0, 1024, 64), maxlen=16)
@@ -727,6 +727,7 @@ class Control:
         self.local_override_path = Path('/tmp/override.txt')
         self.local_log_path = Path('/tmp/aquamon.log')
         self.saved_log_path = Path(__file__).parent / 'logs/aquamon.log'
+        font_path = "/usr/share/fonts/truetype/freefont/FreeSans.ttf"
 
         # List of required environment variables
         required_vars = {
@@ -891,7 +892,6 @@ class Control:
             sys.exit(f"Critical Error: Could not initialize SPI bus. {e}")
 
         # FreeSans font path
-        font_path = "/usr/share/fonts/truetype/freefont/FreeSans.ttf"
         self.font_small = ImageFont.truetype(font_path, 12)
         self.font_large = ImageFont.truetype(font_path, 26)
         self.font_medium = ImageFont.truetype(font_path, 18)
@@ -1339,7 +1339,7 @@ class Control:
         # Log that we are terminating
         self.logger.info("Terminating...")
 
-        # Stop event may not have been called yet in certain exit flows.
+        # Stop event has not been signaled if entered from exception in main loop.
         self.stop_event.set()
 
         # Clean up hardware resources
